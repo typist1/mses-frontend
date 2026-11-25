@@ -176,6 +176,12 @@ export function getPdfBlob(resume, { fontScale = 1, margins = 36, lineSpacing = 
     }
   }
 
+  for (const es of (resume.extra_sections || [])) {
+    if (!es.section_title || !(es.entries || []).length) continue;
+    addHeading(es.section_title);
+    content.push(...bulletList(es.entries));
+  }
+
   const docDef = {
     pageSize: 'LETTER',
     pageMargins: [PAGE_MARGIN, PAGE_MARGIN, PAGE_MARGIN, PAGE_MARGIN],

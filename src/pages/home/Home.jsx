@@ -206,6 +206,7 @@ function App() {
       const token = await getToken();
       const res = await axios.post(`${BACKEND_URL}/file/extractJobDescription`, { url: jobURL }, {
         headers: { Authorization: `Bearer ${token}` },
+        timeout: 18000,
       });
       setJobDescription(res.data.text || '');
       if (!res.data.text) showSnackbar('Error fetching job description. Please paste manually.', 'error');
@@ -291,6 +292,15 @@ function App() {
 
   const JD_CHAR_LIMIT = 20000;
   const canOptimize = () => fileContent !== '' && jobDescription !== '' && !jobLoading && jobDescription.length <= JD_CHAR_LIMIT;
+
+  const analyzeTooltip = () => {
+    if (!user) return 'Log in to analyze';
+    if (!fileContent) return 'Add your resume';
+    if (jobLoading) return 'Fetching job description…';
+    if (!jobDescription) return 'Add a job description';
+    if (jobDescription.length > JD_CHAR_LIMIT) return 'Job description is too long — trim it';
+    return '';
+  };
 
   useEffect(() => {
     return () => { if (filePreview && fileType === 'pdf') URL.revokeObjectURL(filePreview); };
@@ -422,15 +432,19 @@ function App() {
 
       {/* Analyze button */}
       <div className="analyze-section">
-        <Button
-          variant="contained"
-          size="large"
-          onClick={handleOptimize}
-          disabled={!user || !canOptimize() || isOptimizing}
-          className="btn-analyze"
-        >
-          Analyze Resume
-        </Button>
+        <Tooltip title={analyzeTooltip()} arrow placement="top">
+          <span style={{ display: 'inline-block' }}>
+            <Button
+              variant="contained"
+              size="large"
+              onClick={handleOptimize}
+              disabled={!user || !canOptimize() || isOptimizing}
+              className="btn-analyze"
+            >
+              Analyze Resume
+            </Button>
+          </span>
+        </Tooltip>
       </div>
 
       {/* Results */}

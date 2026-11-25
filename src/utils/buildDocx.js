@@ -175,6 +175,17 @@ export function buildDocx(resume, fontScale = 1, format = {}) {
     }
   }
 
+  for (const es of (resume.extra_sections || [])) {
+    if (!es.section_title || !(es.entries || []).length) continue;
+    children.push(docxHeading(es.section_title));
+    es.entries.forEach((entry) => {
+      children.push(new Paragraph({
+        children: [new TextRun({ text: `– ${entry}`, size: sz(20), font: F })],
+        spacing: { after: sz(30), line: ln(10), lineRule: 'exact' },
+      }));
+    });
+  }
+
   const sectionProps = {
     page: {
       size: { width: 12240, height: 15840 }, // Letter: 8.5" x 11" in twips

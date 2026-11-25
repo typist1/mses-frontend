@@ -47,6 +47,23 @@ function NavBar({ children }) {
 
   const navCls = (p) => `btn-header${path === p ? ' btn-header-active' : ''}`;
 
+  const handleBugReport = () => {
+    const body = [
+      `Reporting from: ${user.email}`,
+      '',
+      'Describe the bug:',
+      '',
+      'Steps to reproduce:',
+      '1. ',
+      '2. ',
+      '',
+      'What did you expect to happen?',
+      '',
+      'What actually happened?',
+    ].join('\n');
+    window.location.href = `mailto:raymsun1@gmail.com?subject=${encodeURIComponent('[Bug Report] Resume Optimizer')}&body=${encodeURIComponent(body)}`;
+  };
+
   return (
     <div className="app">
       <div className="header">
@@ -66,6 +83,7 @@ function NavBar({ children }) {
                   <Button className={navCls('/')} href="/">Home</Button>
                   <Button className={navCls('/analysis')} href="/analysis">Past Analyses</Button>
                   <Button className={navCls('/resumes')} href="/resumes">My Resumes</Button>
+                  <Button className="btn-header" onClick={handleBugReport}>Report a Bug</Button>
                   <Button className="btn-header" onClick={handleLogout}>Sign Out</Button>
                 </>
               ) : (
@@ -93,6 +111,7 @@ function NavBar({ children }) {
                       <a href="/" className={`mobile-menu-item${path === '/' ? ' mobile-menu-item-active' : ''}`}>Home</a>
                       <a href="/resumes" className={`mobile-menu-item${path === '/resumes' ? ' mobile-menu-item-active' : ''}`}>My Resumes</a>
                       <a href="/analysis" className={`mobile-menu-item${path === '/analysis' ? ' mobile-menu-item-active' : ''}`}>Past Analyses</a>
+                      <button className="mobile-menu-item" onClick={() => { setMenuOpen(false); handleBugReport(); }}>Report a Bug</button>
                       <button className="mobile-menu-item mobile-menu-signout" onClick={handleLogout}>Sign Out</button>
                     </>
                   ) : (
