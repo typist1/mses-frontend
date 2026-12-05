@@ -8,9 +8,8 @@ import {
   List, ListItem, ListItemButton, ListItemText,
 } from '@mui/material';
 import {
-  CloudUpload, Clear, Link as LinkIcon, FolderOpen,
+  CloudUpload, Clear, FolderOpen,
 } from '@mui/icons-material';
-import help_outline from '../../assets/help_outline.svg';
 import AnalysisResults from '../../common/components/AnalysisResults.jsx';
 import '../../App.css';
 import { UserContext } from '@/common/contexts/UserContext';
@@ -45,9 +44,7 @@ function App() {
   const [storedResumes, setStoredResumes] = useState([]);
   const [storedResumesLoading, setStoredResumesLoading] = useState(false);
 
-  const [jobURL, setJobURL] = useState('');
   const [jobDescription, setJobDescription] = useState('');
-  const [jobLoading, setJobLoading] = useState(false);
 
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [optimizePhase, setOptimizePhase] = useState('');
@@ -75,9 +72,7 @@ function App() {
     setFilePreview('');
     setFileContent('');
     setInputMode(null);
-    setJobURL('');
     setJobDescription('');
-    setJobLoading(false);
     setAnalysisResult(null);
     setChangeLogAccepted({});
     setAnalysisSaved(false);
@@ -195,29 +190,6 @@ function App() {
     }
   };
 
-  const isURLValid = () =>
-    jobURL.match(/(http(s)?:\/\/.)?(www\.)?[-a-zA-Z0-9@:%._+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_+.~#?&//=]*)/g) !== null;
-
-  const handleFetchJobDescription = async () => {
-    if (!isURLValid()) { showSnackbar('Please enter a valid URL', 'error'); return; }
-    setJobLoading(true);
-    setJobDescription('Loading...');
-    try {
-      const token = await getToken();
-      const res = await axios.post(`${BACKEND_URL}/file/extractJobDescription`, { url: jobURL }, {
-        headers: { Authorization: `Bearer ${token}` },
-        timeout: 18000,
-      });
-      setJobDescription(res.data.text || '');
-      if (!res.data.text) showSnackbar('Error fetching job description. Please paste manually.', 'error');
-    } catch {
-      setJobDescription('');
-      showSnackbar('Failed to fetch job description. Please paste it manually.', 'error');
-    } finally {
-      setJobLoading(false);
-    }
-  };
-
   const handleOptimize = async () => {
     setIsOptimizing(true);
     setAnalysisResult(null);
@@ -291,12 +263,11 @@ function App() {
   };
 
   const JD_CHAR_LIMIT = 20000;
-  const canOptimize = () => fileContent !== '' && jobDescription !== '' && !jobLoading && jobDescription.length <= JD_CHAR_LIMIT;
+  const canOptimize = () => fileContent !== '' && jobDescription !== '' && jobDescription.length <= JD_CHAR_LIMIT;
 
   const analyzeTooltip = () => {
     if (!user) return 'Log in to analyze';
     if (!fileContent) return 'Add your resume';
-    if (jobLoading) return 'Fetching job description…';
     if (!jobDescription) return 'Add a job description';
     if (jobDescription.length > JD_CHAR_LIMIT) return 'Job description is too long — trim it';
     return '';
@@ -385,51 +356,23 @@ function App() {
       {/* Job description */}
       <div className="section">
         <div className="section-header">
-          <div className="header-with-tooltip">
-            <h2>2. Add Job Description</h2>
-            <Tooltip
-              title="Fetching from LinkedIn or Indeed may be blocked. Pasting manually is more reliable."
-              arrow placement="right"
-              slotProps={{ tooltip: { sx: { fontSize: '16px' } } }}
-            >
-              <IconButton className="tooltip-icon">
-                <img src={help_outline} placeholder="help icon" />
-              </IconButton>
-            </Tooltip>
-          </div>
-          <p>Enter job URL or paste the description manually</p>
+          <h2>2. Add Job Description</h2>
+          <p>Paste the job description</p>
         </div>
-        <div className="section-body">
-          <div className="url-input-row">
-            <TextField
-              fullWidth
-              placeholder="https://example.com/job-posting"
-              value={jobURL}
-              onChange={(e) => setJobURL(e.target.value)}
-              variant="outlined"
-              className="url-field"
-              slotProps={{ input: { startAdornment: <LinkIcon className="url-icon" /> } }}
-            />
-            <Button variant="contained" onClick={handleFetchJobDescription} disabled={jobLoading || !jobURL} className="btn-fetch">
-              {jobLoading ? <CircularProgress size={20} color="inherit" /> : 'Fetch'}
-            </Button>
-          </div>
           <textarea
             className="text-input"
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Or paste job description here..."
             rows={10}
-            disabled={jobLoading}
           />
           {jobDescription.length > JD_CHAR_LIMIT && (
             <div style={{ color: '#b91c1c', fontSize: 13, marginTop: 4 }}>
               Job description is too long ({jobDescription.length.toLocaleString()} / {JD_CHAR_LIMIT.toLocaleString()} characters). Please trim it before running analysis.
             </div>
           )}
-        </div>
       </div>
-
+   
       {/* Analyze button */}
       <div className="analyze-section">
         <Tooltip title={analyzeTooltip()} arrow placement="top">
