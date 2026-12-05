@@ -99,6 +99,9 @@ export function buildDocx(resume, fontScale = 1, format = {}) {
           }));
         }
         if (edu.gpa) children.push(docxItalicSub(`GPA: ${edu.gpa}`));
+        (edu.highlights || []).filter(Boolean).forEach((h) => {
+          children.push(new Paragraph({ indent: { left: sz(160) }, children: [new TextRun({ text: `– ${h}`, size: sz(20), font: F })], spacing: { after: sz(20), line: ln(10), lineRule: 'exact' } }));
+        });
       });
       continue;
     }

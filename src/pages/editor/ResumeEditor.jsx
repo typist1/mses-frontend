@@ -690,6 +690,7 @@ export default function ResumeEditor() {
               <span className="rp-entry-sub">{[edu.start, edu.end].filter(Boolean).join(' – ')}</span>
             </div>
             {edu.gpa && <div className="rp-entry-sub">GPA: {edu.gpa}</div>}
+            {(edu.highlights || []).length > 0 && <ul className={`rp-bullets${bulletStyle === 'dot' ? ' dot' : ''}`}>{edu.highlights.filter(Boolean).map((h, i) => <li key={i}>{h}</li>)}</ul>}
           </div>
         ))}
       </div>

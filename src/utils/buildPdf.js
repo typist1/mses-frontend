@@ -107,6 +107,7 @@ export function getPdfBlob(resume, { fontScale = 1, margins = 36, lineSpacing = 
           });
         }
         if (edu.gpa) content.push(italicSub(`GPA: ${edu.gpa}`));
+        if ((edu.highlights || []).length > 0) content.push(...bulletList(edu.highlights));
       });
       continue;
     }
