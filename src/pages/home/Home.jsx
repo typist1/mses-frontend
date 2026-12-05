@@ -356,14 +356,13 @@ function App() {
       {/* Job description */}
       <div className="section">
         <div className="section-header">
-          <h2>2. Add Job Description</h2>
-          <p>Paste the job description</p>
+          <h2>2. Paste Job Description</h2>
         </div>
           <textarea
             className="text-input"
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Or paste job description here..."
+            placeholder="Paste/type job description here..."
             rows={10}
           />
           {jobDescription.length > JD_CHAR_LIMIT && (
