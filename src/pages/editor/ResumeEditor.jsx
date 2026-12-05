@@ -106,6 +106,15 @@ function rowsToSkills(rows) {
 
 // Prepare LLM-format resume for editor state: expand skills to rows, join tech arrays, add IDs + editor-only fields
 function initFromLLM(r) {
+  const existingCustom = (r.customSections || []).map(cs => ({ ...cs, id: cs.id || newId() }));
+  const existingTitles = new Set(existingCustom.map(cs => (cs.title || '').toLowerCase()));
+  const extraAsCustom = (r.extra_sections || [])
+    .filter(es => !existingTitles.has((es.section_title || '').toLowerCase()))
+    .map(es => ({
+      id: newId(),
+      title: es.section_title || '',
+      description: Array.isArray(es.entries) ? es.entries.join('\n') : (es.entries || ''),
+    }));
   return {
     ...r,
     skills: skillsToRows(r.skills),
@@ -119,7 +128,8 @@ function initFromLLM(r) {
     certifications:(r.certifications|| []).map((c)   => ({ ...c,   id: c.id   || newId() })),
     honors_awards: (r.honors_awards || []).map((ha)  => ({ ...ha,  id: ha.id  || newId() })),
     contactExtra:  r.contactExtra  || [],
-    customSections:r.customSections|| [],
+    customSections: [...existingCustom, ...extraAsCustom],
+    extra_sections: [],
   };
 }
 
@@ -274,14 +284,16 @@ export default function ResumeEditor() {
         const loaded = initFromLLM(data.parsed_resume);
         setResume(loaded);
         const savedOrder = data.parsed_resume?.sectionOrder;
-        if (Array.isArray(savedOrder) && savedOrder.length > 0) {
-          setSectionOrder(savedOrder);
-          setCollapsed((c) => {
-            const next = { ...c };
-            savedOrder.forEach((k) => { if (!(k in next)) next[k] = true; });
-            return next;
-          });
-        }
+        const baseOrder = Array.isArray(savedOrder) && savedOrder.length > 0 ? savedOrder : DEFAULT_SECTION_ORDER;
+        const customIds = (loaded.customSections || []).map(cs => cs.id);
+        const missingIds = customIds.filter(id => !baseOrder.includes(id));
+        const finalOrder = missingIds.length ? [...baseOrder, ...missingIds] : baseOrder;
+        setSectionOrder(finalOrder);
+        setCollapsed((c) => {
+          const next = { ...c };
+          finalOrder.forEach((k) => { if (!(k in next)) next[k] = true; });
+          return next;
+        });
         if (data.file_name) {
           setResumeName(data.file_name.replace(/\.[^/.]+$/, ''));
           setResumeExt(data.file_name.match(/\.[^/.]+$/)?.[0]?.toLowerCase() || '.docx');
@@ -300,6 +312,22 @@ export default function ResumeEditor() {
     };
     fetchAndParse();
   }, [resumeId, user]);
+
+  // Sync sectionOrder/collapsed for resumes loaded via location.state (non-resumeId path)
+  useEffect(() => {
+    if (!resumeId && resume) {
+      const customIds = (resume.customSections || []).map(cs => cs.id);
+      setSectionOrder(prev => {
+        const missing = customIds.filter(id => !prev.includes(id));
+        return missing.length ? [...prev, ...missing] : prev;
+      });
+      setCollapsed(c => {
+        const next = { ...c };
+        customIds.forEach(id => { if (!(id in next)) next[id] = true; });
+        return next;
+      });
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!contentWrapRef.current) return;
